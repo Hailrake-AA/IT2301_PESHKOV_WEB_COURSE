@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Жалобы на объявление "{{ announcement.title }}" - LocalMarket{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{{ url_for('announcements.view', id=announcement.id) }}">{{ announcement.title }}</a>
+                </li>
+                <li class="breadcrumb-item active">Жалобы</li>
+            </ol>
+        </nav>
+        
+        <h2>Жалобы на объявление</h2>
+        <p class="text-muted">Все жалобы, поданные на ваше объявление "{{ announcement.title }}"</p>
+        
+        {% if flags %}
+            <div class="row">
+                {% for flag in flags %}
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h6 class="card-title mb-1">
+                                            <a href="{{ url_for('profile.view_profile', username=flag.reporter.username) }}">
+                                                {{ flag.reporter.full_name or flag.reporter.username }}
+                                            </a>
+                                        </h6>
+                                        <small class="text-muted">
+                                            {{ flag.created_at.strftime('%d.%m.%Y %H:%M') }}
+                                        </small>
+                                    </div>
+                                    <span class="badge bg-{% if flag.status == 'pending' %}warning{% elif flag.status == 'resolved' %}success{% elif flag.status == 'dismissed' %}secondary{% endif %}">
+                                        {% if flag.status == 'pending' %}Ожидает{% elif flag.status == 'resolved' %}Одобрена{% elif flag.status == 'dismissed' %}Отклонена{% endif %}
+                                    </span>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <strong>Причина:</strong> 
+                                    <span class="badge bg-danger">{{ flag.reason }}</span>
+                                </div>
+                                
+                                {% if flag.details %}
+                                    <div class="mb-2">
+                                        <strong>Подробности:</strong>
+                                        <p class="mb-0">{{ flag.details }}</p>
+                                    </div>
+                                {% endif %}
+                                
+                                {% if flag.status != 'pending' %}
+                                    <div class="mt-3 p-3 bg-light rounded">
+                                        <small class="text-muted">
+                                            <strong>Решение модератора:</strong><br>
+                                            {{ flag.resolution or 'Без комментариев' }}
+                                        </small>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> На ваше объявление пока не поступало жалоб
+            </div>
+        {% endif %}
+        
+        <div class="mt-4">
+            <a href="{{ url_for('announcements.view', id=announcement.id) }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Вернуться к объявлению
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

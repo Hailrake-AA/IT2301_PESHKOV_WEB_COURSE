@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Оставить отзыв - MarkStore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-lg">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-4">Оставить отзыв</h2>
+                
+                <div class="alert alert-info mb-4">
+                    <strong>{{ user.full_name or user.username }}</strong><br>
+                    <small class="text-muted">@{{ user.username }}</small>
+                </div>
+                
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Оценка *</label>
+                        <div class="rating-input">
+                            {% for i in range(1, 6) %}
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" id="rating{{ i }}" 
+                                           name="rating" value="{{ i }}" required
+                                           {% if existing_rating and existing_rating.rating == i %}checked{% endif %}>
+                                    <label class="form-check-label" for="rating{{ i }}">
+                                        {% for j in range(i) %}
+                                            <i class="fas fa-star text-warning"></i>
+                                        {% endfor %}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">Комментарий</label>
+                        <textarea class="form-control" id="comment" name="comment" rows="5">{{ existing_rating.comment if existing_rating else '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="transaction_type" class="form-label">Тип взаимодействия *</label>
+                        <select class="form-select" id="transaction_type" name="transaction_type" required>
+                            <option value="buyer" {% if existing_rating and existing_rating.transaction_type == 'buyer' %}selected{% endif %}>Как покупатель</option>
+                            <option value="seller" {% if existing_rating and existing_rating.transaction_type == 'seller' %}selected{% endif %}>Как продавец</option>
+                            <option value="exchange" {% if existing_rating and existing_rating.transaction_type == 'exchange' %}selected{% endif %}>Обмен</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 mb-2">
+                        <i class="fas fa-check"></i> Отправить отзыв
+                    </button>
+                    <a href="{{ url_for('profile.view_profile', username=user.username) }}" class="btn btn-secondary w-100">
+                        Отмена
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

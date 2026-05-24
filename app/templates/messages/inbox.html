@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Сообщения - MarkStore{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4" style="font-weight: 700;">
+            <i class="fas fa-envelope me-2" style="color: var(--primary-color);"></i>Входящие сообщения
+        </h2>
+    </div>
+</div>
+
+<div class="row">
+    {% if conversations %}
+        {% for sender_id, message in conversations.items() %}
+            <div class="col-md-6 mb-3">
+                <div class="card hover-lift">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-user-circle me-2"></i>{{ message.sender.full_name or message.sender.username }}
+                        </h5>
+                        <p class="text-muted small mb-2">@{{ message.sender.username }}</p>
+                        <p class="card-text text-truncate">{{ message.body }}</p>
+                        <small class="text-muted">{{ message.created_at.strftime('%d.%m.%Y %H:%M') }}</small>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{{ url_for('messages.conversation', user_id=sender_id) }}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-reply me-1"></i>Ответить
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+        
+        {% if pagination.pages > 1 %}
+            <div class="col-12 mt-4">
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        {% if pagination.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ pagination.page - 1 }}">Назад</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for p in range(1, pagination.pages + 1) %}
+                            {% if p == pagination.page %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ p }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if pagination.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ pagination.page + 1 }}">Далее</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info" style="border-radius: 15px; padding: 2rem; text-align: center;">
+                <i class="fas fa-inbox" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 1rem; display: block;"></i>
+                <h4>Входящих сообщений нет</h4>
+                <p class="mb-0">Начните диалог с продавцами или покупателями</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

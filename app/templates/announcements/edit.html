@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Редактировать объявление - LocalMarket{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-lg">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-4">Редактировать объявление</h2>
+                
+                <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Название *</label>
+                        <input type="text" class="form-control" id="title" name="title" 
+                               value="{{ announcement.title }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Описание *</label>
+                        <textarea class="form-control" id="description" name="description" rows="5" required>{{ announcement.description }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="category_id" class="form-label">Категория *</label>
+                        <select class="form-select" id="category_id" name="category_id" required>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if cat.id == announcement.category_id %}selected{% endif %}>
+                                    {{ cat.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <hr>
+                    
+                    {% if announcement.price %}
+                        <div class="mb-3">
+                            <label for="price" class="form-label">Цена (₽)</label>
+                            <input type="number" class="form-control" id="price" name="price" 
+                                   step="0.01" value="{{ announcement.price }}">
+                        </div>
+                    {% else %}
+                        <div class="mb-3">
+                            <label for="exchange_description" class="form-label">Что ищем в обмен</label>
+                            <textarea class="form-control" id="exchange_description" name="exchange_description" rows="3">{{ announcement.exchange_description or '' }}</textarea>
+                        </div>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <div class="mb-3">
+                        <label for="city" class="form-label">Город</label>
+                        <input type="text" class="form-control" id="city" name="city" 
+                               value="{{ announcement.city }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Адрес</label>
+                        <input type="text" class="form-control" id="address" name="address" 
+                               value="{{ announcement.address or '' }}">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="latitude" class="form-label">Широта</label>
+                                <input type="number" class="form-control" id="latitude" name="latitude" 
+                                       step="0.0001" value="{{ announcement.latitude }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="longitude" class="form-label">Долгота</label>
+                                <input type="number" class="form-control" id="longitude" name="longitude" 
+                                       step="0.0001" value="{{ announcement.longitude }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mb-2">
+                        <i class="fas fa-save"></i> Сохранить
+                    </button>
+                    <a href="{{ url_for('announcements.view', id=announcement.id) }}" class="btn btn-secondary w-100">
+                        Отмена
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

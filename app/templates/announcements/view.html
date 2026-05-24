@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+
+{% block title %}{{ announcement.title }} - LocalMarket{% endblock %}
+
+{% block content %}
+<style>
+.gallery-container {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.gallery-main {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #f8f9fa;
+}
+
+.gallery-image {
+    width: 100%;
+    max-height: 500px;
+    object-fit: contain;
+    display: none;
+    transition: opacity 0.3s ease;
+}
+
+.gallery-image.active {
+    display: block;
+}
+
+.gallery-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.gallery-nav:hover {
+    background: rgba(0, 0, 0, 0.7);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.gallery-prev {
+    left: 15px;
+}
+
+.gallery-next {
+    right: 15px;
+}
+
+.gallery-counter {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    z-index: 10;
+}
+
+.gallery-thumbnails {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    overflow-x: auto;
+    padding: 5px 0;
+}
+
+.gallery-thumb {
+    width: 80px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+    flex-shrink: 0;
+}
+
+.gallery-thumb:hover {
+    opacity: 0.8;
+}
+
+.gallery-thumb.active {
+    opacity: 1;
+    border-color: #2563eb;
+}
+
+.gallery-placeholder {
+    height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+    border-radius: 12px;
+}
+</style>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Галерея фотографий -->
+        {% set images = announcement.get_images_list() %}
+        {% if images %}
+            <div class="gallery-container">
+                <div class="gallery-main">
+                    {% for image in images %}
+                        <img src="{{ url_for('static', filename='uploads/' + image) }}" 
+                             class="gallery-image {% if loop.first %}active{% endif %}" 
+                             alt="{{ announcement.title }} - фото {{ loop.index }}"
+                             data-index="{{ loop.index0 }}">
+                    {% endfor %}
+                    
+                    {% if images|length > 1 %}
+                        <button class="gallery-nav gallery-prev" onclick="changeGalleryImage(-1)">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="gallery-nav gallery-next" onclick="changeGalleryImage(1)">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <div class="gallery-counter">
+                            <span id="gallery-current">1</span> / {{ images|length }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                {% if images|length > 1 %}
+                    <div class="gallery-thumbnails">
+                        {% for image in images %}
+                            <img src="{{ url_for('static', filename='uploads/' + image) }}" 
+                                 class="gallery-thumb {% if loop.first %}active{% endif %}"
+                                 alt="Миниатюра {{ loop.index }}"
+                                 onclick="selectGalleryImage({{ loop.index0 }})">
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="gallery-placeholder">
+                <i class="fas fa-image text-muted" style="font-size: 80px;"></i>
+            </div>
+        {% endif %}
+        
+        <!-- Информация -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <h1 class="mb-3" style="font-weight: 700;">{{ announcement.title }}</h1>
+                
+                {% if announcement.status == 'sold' %}
+                    <div class="alert alert-info mb-3">
+                        <i class="fas fa-check-circle"></i> <strong>Товар продан</strong>
+                    </div>
+                {% endif %}
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">Цена</p>
+                        {% if announcement.price %}
+                            <h3 class="text-primary" style="font-weight: 700;">{{ announcement.price }} ₽</h3>
+                        {% else %}
+                            <h3><span class="badge bg-success">Обмен</span></h3>
+                            {% if announcement.exchange_description %}
+                                <p class="mt-2"><strong>Ищет:</strong> {{ announcement.exchange_description }}</p>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">Категория</p>
+                        <h5><span class="badge bg-info">{{ announcement.category.name }}</span></h5>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h5 class="mb-3">Описание</h5>
+                <p style="line-height: 1.8;">{{ announcement.description }}</p>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">Местоположение</p>
+                        <h6><i class="fas fa-map-marker-alt me-1"></i>{{ announcement.city }}</h6>
+                        {% if announcement.address %}
+                            <p class="text-muted small">{{ announcement.address }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">Опубликовано</p>
+                        <h6>{{ announcement.created_at.strftime('%d.%m.%Y %H:%M') }}</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Действия -->
+        <div class="card sticky-top" style="top: 100px;">
+            <div class="card-body">
+                {% if announcement.status == 'sold' %}
+                    <div class="alert alert-info mb-3">
+                        <i class="fas fa-check-circle"></i> Товар продан
+                    </div>
+                {% endif %}
+                
+                {% if current_user.is_authenticated %}
+                    {% if current_user.id == announcement.author_id %}
+                        {% if announcement.status != 'sold' %}
+                            <form method="POST" action="{{ url_for('announcements.close_announcement', id=announcement.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-success w-100 mb-2">
+                                    <i class="fas fa-check"></i> Товар продан
+                                </button>
+                            </form>
+                        {% else %}
+                            <form method="POST" action="{{ url_for('announcements.reopen_announcement', id=announcement.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-warning w-100 mb-2">
+                                    <i class="fas fa-redo"></i> Переоткрыть объявление
+                                </button>
+                            </form>
+                        {% endif %}
+                        
+                        <a href="{{ url_for('announcements.edit', id=announcement.id) }}" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-edit"></i> Редактировать
+                        </a>
+                        <form method="POST" action="{{ url_for('announcements.delete', id=announcement.id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Вы уверены?')">
+                                <i class="fas fa-trash"></i> Удалить
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{{ url_for('messages.send_message', recipient_id=announcement.author_id, announcement_id=announcement.id) }}" 
+                           class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-comment"></i> Написать продавцу
+                        </a>
+                        <button class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#reportModal">
+                            <i class="fas fa-flag"></i> Пожаловаться
+                        </button>
+                    {% endif %}
+                {% else %}
+                    <a href="{{ url_for('auth.login', next=request.url) }}" class="btn btn-primary w-100 mb-2">
+                        Войти чтобы связаться
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Информация об авторе -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0" style="color: white;">Продавец</h6>
+            </div>
+            <div class="card-body text-center">
+                <h5>{{ announcement.author.full_name or announcement.author.username }}</h5>
+                <p class="text-muted">@{{ announcement.author.username }}</p>
+                <p>
+                    <i class="fas fa-star text-warning"></i> {{ announcement.author.average_rating }}/5
+                    <br>
+                    <small class="text-muted">{{ announcement.author.total_reviews }} отзывов</small>
+                </p>
+                <a href="{{ url_for('profile.view_profile', username=announcement.author.username) }}" class="btn btn-outline-primary btn-sm w-100">
+                    Профиль продавца
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для жалобы -->
+<div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reportModalLabel">
+                    <i class="fas fa-flag text-danger"></i> Пожаловаться на объявление
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('moderation.report_announcement', id=announcement.id) }}">
+                <div class="modal-body">
+                    <p class="text-muted mb-3">Выберите причину жалобы на объявление "<strong>{{ announcement.title }}</strong>":</p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Причина жалобы</label>
+                        <select name="reason" class="form-select" required>
+                            <option value="">Выберите причину...</option>
+                            <option value="spam">Спам</option>
+                            <option value="scam">Мошенничество</option>
+                            <option value="inappropriate">Неуместный контент</option>
+                            <option value="wrong_category">Неверная категория</option>
+                            <option value="wrong_price">Неверная цена</option>
+                            <option value="prohibited">Запрещенный товар</option>
+                            <option value="duplicate">Дубликат</option>
+                            <option value="other">Другое</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Подробности (необязательно)</label>
+                        <textarea name="details" class="form-control" rows="3" placeholder="Опишите подробнее, что вас не устроило в этом объявлении..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-paper-plane"></i> Отправить жалобу
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentImageIndex = 0;
+const images = document.querySelectorAll('.gallery-image');
+const thumbs = document.querySelectorAll('.gallery-thumb');
+const counter = document.getElementById('gallery-current');
+const totalImages = images.length;
+
+function updateGallery() {
+    // Обновляем главное изображение
+    images.forEach((img, index) => {
+        img.classList.toggle('active', index === currentImageIndex);
+    });
+    
+    // Обновляем миниатюры
+    thumbs.forEach((thumb, index) => {
+        thumb.classList.toggle('active', index === currentImageIndex);
+    });
+    
+    // Обновляем счетчик
+    if (counter) {
+        counter.textContent = currentImageIndex + 1;
+    }
+}
+
+function changeGalleryImage(direction) {
+    currentImageIndex = (currentImageIndex + direction + totalImages) % totalImages;
+    updateGallery();
+}
+
+function selectGalleryImage(index) {
+    currentImageIndex = index;
+    updateGallery();
+}
+
+// Управление с клавиатуры
+document.addEventListener('keydown', (e) => {
+    if (totalImages <= 1) return;
+    
+    if (e.key === 'ArrowLeft' || e.key === 'a') {
+        changeGalleryImage(-1);
+    } else if (e.key === 'ArrowRight' || e.key === 'd') {
+        changeGalleryImage(1);
+    }
+});
+
+// Поддержка свайпов на мобильных устройствах
+let touchStartX = 0;
+let touchEndX = 0;
+
+const galleryMain = document.querySelector('.gallery-main');
+if (galleryMain) {
+    galleryMain.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    
+    galleryMain.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe();
+    }, { passive: true });
+}
+
+function handleSwipe() {
+    if (totalImages <= 1) return;
+    
+    const swipeThreshold = 50;
+    const diff = touchStartX - touchEndX;
+    
+    if (Math.abs(diff) > swipeThreshold) {
+        if (diff > 0) {
+            changeGalleryImage(1); // свайп влево
+        } else {
+            changeGalleryImage(-1); // свайп вправо
+        }
+    }
+}
+</script>
+{% endblock %}

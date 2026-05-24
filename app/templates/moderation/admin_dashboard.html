@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}Администрирование - LocalMarket{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">Администрирование платформы</h1>
+        
+        <!-- Статистика карты -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <h6 class="card-title text-uppercase" style="font-size: 0.75rem; background-color: #007bff;">Ожидающие жалобы</h6>
+                        <h2>{{ pending_flags }}</h2>
+                        <small><i class="fas fa-exclamation-circle"></i> Требуют внимания</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h6 class="card-title text-uppercase" style="font-size: 0.75rem;">Разрешённые жалобы</h6>
+                        <h2>{{ resolved_flags }}</h2>
+                        <small><i class="fas fa-check-circle"></i> Обработано</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body">
+                        <h6 class="card-title text-uppercase " style="font-size: 0.75rem;">Всего пользователей</h6>
+                        <h2>{{ total_users }}</h2>
+                        <small><i class="fas fa-users"></i> Активных</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-danger text-white">
+                    <div class="card-body">
+                        <h6 class="card-title text-uppercase " style="font-size: 0.75rem;">Заблокировано</h6>
+                        <h2>{{ banned_users }}</h2>
+                        <small><i class="fas fa-ban"></i> Пользователей</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Навигация по разделам -->
+        <ul class="nav nav-tabs mb-4" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="flags-tab" data-bs-toggle="tab" data-bs-target="#flags" role="tab">
+                    <i class="fas fa-flag"></i> Жалобы ({{ pending_flags }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" role="tab">
+                    <i class="fas fa-users"></i> Управление пользователями
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="moderators-tab" data-bs-toggle="tab" data-bs-target="#moderators" role="tab">
+                    <i class="fas fa-shield"></i> Модераторы ({{ moderators }})
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" role="tab">
+                    <i class="fas fa-chart-bar"></i> Отчеты
+                </button>
+            </li>
+        </ul>
+        
+        <!-- Содержимое вкладок -->
+        <div class="tab-content">
+            <!-- Жалобы -->
+            <div class="tab-pane fade show active" id="flags" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Ожидающие рассмотрения жалобы</h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="{{ url_for('moderation.flags_list', status='pending') }}" class="btn btn-primary mb-3">
+                            <i class="fas fa-list"></i> Посмотреть все жалобы
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Управление пользователями -->
+            <div class="tab-pane fade" id="users" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Список пользователей</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Пользователь</th>
+                                    <th>Email</th>
+                                    <th>Статус</th>
+                                    <th>Рейтинг</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users_paginated.items %}
+                                    <tr>
+                                        <td>
+                                            <a href="{{ url_for('profile.view_profile', username=user.username) }}">
+                                                {{ user.full_name or user.username }}
+                                            </a>
+                                        </td>
+                                        <td>{{ user.email }}</td>
+                                        <td>
+                                            {% if user.is_banned %}
+                                                <span class="badge bg-danger">Заблокирован</span>
+                                            {% elif user.is_moderator %}
+                                                <span class="badge bg-warning">Модератор</span>
+                                            {% else %}
+                                                <span class="badge bg-success">Активен</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <i class="fas fa-star text-warning"></i> {{ user.average_rating }}/5
+                                        </td>
+                                        <td>
+                                            {% if current_user.id != user.id %}
+                                                <div class="btn-group" role="group">
+                                                    {% if not user.is_moderator %}
+                                                        <form method="POST" action="{{ url_for('moderation.toggle_moderator', id=user.id) }}" style="display: inline;">
+                                                            <button type="submit" class="btn btn-sm btn-warning" title="Назначить модератором">
+                                                                <i class="fas fa-shield"></i>
+                                                            </button>
+                                                        </form>
+                                                    {% else %}
+                                                        <form method="POST" action="{{ url_for('moderation.toggle_moderator', id=user.id) }}" style="display: inline;">
+                                                            <button type="submit" class="btn btn-sm btn-secondary" title="Снять статус модератора">
+                                                                <i class="fas fa-shield-alt"></i>
+                                                            </button>
+                                                        </form>
+                                                    {% endif %}
+                                                    
+                                                    {% if not user.is_banned %}
+                                                        <form method="POST" action="{{ url_for('moderation.ban_user', id=user.id) }}" style="display: inline;">
+                                                            <input type="hidden" name="reason" value="Администратор">
+                                                            <button type="submit" class="btn btn-sm btn-danger" title="Заблокировать" onclick="return confirm('Вы уверены?')">
+                                                                <i class="fas fa-ban"></i>
+                                                            </button>
+                                                        </form>
+                                                    {% else %}
+                                                        <form method="POST" action="{{ url_for('moderation.unban_user', id=user.id) }}" style="display: inline;">
+                                                            <button type="submit" class="btn btn-sm btn-success" title="Разблокировать">
+                                                                <i class="fas fa-unlock"></i>
+                                                            </button>
+                                                        </form>
+                                                    {% endif %}
+                                                </div>
+                                            {% else %}
+                                                <span class="text-muted">Вы</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Пагинация -->
+                    {% if users_paginated.pages > 1 %}
+                        <nav class="p-3">
+                            <ul class="pagination mb-0 justify-content-center">
+                                {% if users_paginated.has_prev %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1">Первая</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ users_paginated.page - 1 }}">Назад</a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for page_num in users_paginated.iter_pages() %}
+                                    {% if page_num %}
+                                        {% if page_num == users_paginated.page %}
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ page_num }}</span>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="?page={{ page_num }}">{{ page_num }}</a>
+                                            </li>
+                                        {% endif %}
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if users_paginated.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ users_paginated.page + 1 }}">Далее</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ users_paginated.pages }}">Последняя</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Модераторы -->
+            <div class="tab-pane fade" id="moderators" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Текущие модераторы ({{ moderators }})</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Имя</th>
+                                    <th>Email</th>
+                                    <th>Обработано жалоб</th>
+                                    <th>Дата присоединения</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set moderators_list = [] %}
+                                {% for user in users_paginated.items %}
+                                    {% if user.is_moderator %}
+                                        <tr>
+                                            <td>{{ user.full_name or user.username }}</td>
+                                            <td>{{ user.email }}</td>
+                                            <td>
+                                                {% set reviews_count = user.moderation_reviews|length %}
+                                                {{ reviews_count }}
+                                            </td>
+                                            <td>{{ user.created_at.strftime('%d.%m.%Y') }}</td>
+                                            <td>
+                                                {% if current_user.id != user.id %}
+                                                    <form method="POST" action="{{ url_for('moderation.toggle_moderator', id=user.id) }}" style="display: inline;">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Снять статус модератора?')">
+                                                            <i class="fas fa-times"></i> Снять
+                                                        </button>
+                                                    </form>
+                                                {% else %}
+                                                    <span class="text-muted">Вы</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Отчеты -->
+            <div class="tab-pane fade" id="reports" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Последние действия модератора</h5>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        {% for report in recent_reports %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">
+                                            <a href="{{ url_for('profile.view_profile', username=report.moderator.username) }}">
+                                                {{ report.moderator.full_name or report.moderator.username }}
+                                            </a>
+                                            {{ report.action }}
+                                        </h6>
+                                        <p class="text-muted mb-0">
+                                            <small>
+                                                {{ report.object_type }}
+                                                {% if report.reason %}
+                                                    - {{ report.reason }}
+                                                {% endif %}
+                                            </small>
+                                        </p>
+                                    </div>
+                                    <small class="text-muted">{{ report.created_at.strftime('%d.%m.%Y %H:%M') }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

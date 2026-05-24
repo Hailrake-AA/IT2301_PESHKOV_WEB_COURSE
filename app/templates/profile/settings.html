@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Параметры аккаунта - MarkStore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-lg mb-4">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-4">Параметры аккаунта</h2>
+                
+                <!-- Смена пароля -->
+                <div class="mb-4">
+                    <h5>Смена пароля</h5>
+                    
+                    <form method="POST">
+                        <input type="hidden" name="action" value="change_password">
+                        
+                        <div class="mb-3">
+                            <label for="old_password" class="form-label">Текущий пароль</label>
+                            <input type="password" class="form-control" id="old_password" 
+                                   name="old_password" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="new_password" class="form-label">Новый пароль</label>
+                            <input type="password" class="form-control" id="new_password" 
+                                   name="new_password" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="confirm_password" class="form-label">Подтвердить пароль</label>
+                            <input type="password" class="form-control" id="confirm_password" 
+                                   name="confirm_password" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-lock"></i> Изменить пароль
+                        </button>
+                    </form>
+                </div>
+                
+                <hr>
+                
+                <!-- Информация аккаунта -->
+                <div class="mb-4">
+                    <h5>Информация аккаунта</h5>
+                    <p class="text-muted">
+                        <strong>Email:</strong> {{ user.email }}<br>
+                        <strong>Имя пользователя:</strong> {{ user.username }}<br>
+                        <strong>Аккаунт создан:</strong> {{ user.created_at.strftime('%d.%m.%Y') }}<br>
+                        <strong>Последний вход:</strong> 
+                        {% if user.last_login %}
+                            {{ user.last_login.strftime('%d.%m.%Y %H:%M') }}
+                        {% else %}
+                            Никогда
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <hr>
+                
+                <!-- Опасная зона -->
+                <div class="mb-4">
+                    <h5 class="text-danger">Опасная зона</h5>
+                    
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="fas fa-trash"></i> Удалить аккаунт
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения удаления -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Удалить аккаунт</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-danger"><strong>Внимание!</strong> Это действие необратимо.</p>
+                <p>Ваш аккаунт и все связанные данные будут безвозвратно удалены.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-danger">Удалить аккаунт</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

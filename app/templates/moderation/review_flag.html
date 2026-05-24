@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Рассмотрение жалобы - LocalMarket{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <!-- Информация жалобы -->
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">Жалоба #{{ flag.id }} - На рассмотрении</h5>
+            </div>
+            <div class="card-body">
+                <h6>Объявление</h6>
+                <a href="{{ url_for('announcements.view', id=flag.announcement.id) }}" 
+                   target="_blank" class="btn btn-outline-primary mb-3">
+                    {{ flag.announcement.title }}
+                </a>
+                
+                <h6>Причина жалобы</h6>
+                <p>{{ flag.reason }}</p>
+                
+                {% if flag.details %}
+                    <h6>Подробности</h6>
+                    <p>{{ flag.details }}</p>
+                {% endif %}
+                
+                <h6>Отправитель жалобы</h6>
+                <p>
+                    <a href="{{ url_for('profile.view_profile', username=flag.reporter.username) }}">
+                        {{ flag.reporter.username }}
+                    </a>
+                </p>
+                
+                <h6>Дата</h6>
+                <p>{{ flag.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Действия -->
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Действие</h5>
+                
+                <form method="POST" class="mb-3">
+                    <input type="hidden" name="action" value="approve">
+                    
+                    <div class="mb-3">
+                        <label for="resolution" class="form-label">Комментарий</label>
+                        <textarea class="form-control" id="resolution" name="resolution" 
+                                  rows="3" placeholder="Ваше решение..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100 mb-2">
+                        <i class="fas fa-check"></i> Одобрить (удалить объявление)
+                    </button>
+                </form>
+                
+                <form method="POST">
+                    <input type="hidden" name="action" value="dismiss">
+                    
+                    <div class="mb-3">
+                        <label for="resolution" class="form-label">Комментарий</label>
+                        <textarea class="form-control" id="resolution" name="resolution" 
+                                  rows="3" placeholder="Причина отклонения..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-outline-secondary w-100">
+                        <i class="fas fa-times"></i> Отклонить жалобу
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

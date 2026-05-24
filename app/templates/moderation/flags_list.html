@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Жалобы - LocalMarket{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="mb-4">Жалобы и нарушения</h2>
+        
+        <ul class="nav nav-tabs mb-4" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link {% if current_status == 'pending' %}active{% endif %}" 
+                   href="{{ url_for('moderation.flags_list', status='pending') }}">
+                    Ожидают рассмотрения
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if current_status == 'resolved' %}active{% endif %}" 
+                   href="{{ url_for('moderation.flags_list', status='resolved') }}">
+                    Рассмотрены
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if current_status == 'dismissed' %}active{% endif %}" 
+                   href="{{ url_for('moderation.flags_list', status='dismissed') }}">
+                    Отклонены
+                </a>
+            </li>
+        </ul>
+        
+        {% if flags %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Объявление</th>
+                            <th>Причина</th>
+                            <th>Отправитель</th>
+                            <th>Дата</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for flag in flags %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('announcements.view', id=flag.announcement.id) }}">
+                                        {{ flag.announcement.title[:50] }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if flag.reason == 'spam' %}
+                                        <span class="badge bg-secondary">Спам</span>
+                                    {% elif flag.reason == 'abuse' %}
+                                        <span class="badge bg-danger">Оскорбления</span>
+                                    {% elif flag.reason == 'illegal' %}
+                                        <span class="badge bg-dark">Незаконное</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ flag.reporter.username }}</td>
+                                <td>{{ flag.created_at.strftime('%d.%m.%Y') }}</td>
+                                <td>
+                                    <a href="{{ url_for('moderation.review_flag', id=flag.id) }}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        Рассмотреть
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if pagination.pages > 1 %}
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if pagination.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ pagination.page - 1 }}">Назад</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for p in range(1, pagination.pages + 1) %}
+                            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                                <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+                            </li>
+                        {% endfor %}
+                        
+                        {% if pagination.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ pagination.page + 1 }}">Далее</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">
+                Нет жалоб для отображения
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

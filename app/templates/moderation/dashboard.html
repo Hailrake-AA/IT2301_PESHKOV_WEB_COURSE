@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Панель модерации - LocalMarket{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="mb-4">Панель модерации</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-warning">
+            <div class="card-body text-white">
+                <h5 class="card-title">Ожидают рассмотрения</h5>
+                <h2>{{ pending_flags }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info">
+            <div class="card-body text-white">
+                <h5 class="card-title">Всего жалоб</h5>
+                <h2>{{ total_flags }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Недавние действия</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Действие</th>
+                            <th>Тип</th>
+                            <th>Модератор</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in recent_reports %}
+                            <tr>
+                                <td>{{ report.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                                <td>
+                                    {% if report.action == 'approved' %}
+                                        <span class="badge bg-success">Одобрено</span>
+                                    {% elif report.action == 'rejected' %}
+                                        <span class="badge bg-danger">Отклонено</span>
+                                    {% elif report.action == 'removed' %}
+                                        <span class="badge bg-danger">Удалено</span>
+                                    {% elif report.action == 'banned' %}
+                                        <span class="badge bg-dark">Заблокирован</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ report.object_type }}</td>
+                                <td>{{ report.moderator.username }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <a href="{{ url_for('moderation.flags_list') }}" class="btn btn-primary">
+            <i class="fas fa-list"></i> Просмотреть все жалобы
+        </a>
+    </div>
+</div>
+{% endblock %}

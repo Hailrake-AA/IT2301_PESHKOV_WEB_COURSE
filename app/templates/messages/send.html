@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Отправить сообщение - MarkStore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-lg">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-4">Отправить сообщение</h2>
+                
+                {% if announcement %}
+                    <div class="alert alert-info mb-4">
+                        <strong>По объявлению:</strong> {{ announcement.title }}<br>
+                        <small>{{ announcement.author.username }}</small>
+                    </div>
+                {% endif %}
+                
+                <form method="POST">
+                    {% if recipient %}
+                        <input type="hidden" name="recipient_id" value="{{ recipient.id }}">
+                        <div class="alert alert-info mb-3">
+                            <strong>Кому:</strong> {{ recipient.full_name or recipient.username }}
+                        </div>
+                    {% else %}
+                        <div class="mb-3">
+                            <label for="recipient_id" class="form-label">Получатель *</label>
+                            <input type="number" class="form-control" id="recipient_id" 
+                                   name="recipient_id" required>
+                        </div>
+                    {% endif %}
+                    
+                    {% if announcement %}
+                        <input type="hidden" name="announcement_id" value="{{ announcement.id }}">
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">Тема</label>
+                        <input type="text" class="form-control" id="subject" name="subject" 
+                               placeholder="Тема сообщения">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="body" class="form-label">Сообщение *</label>
+                        <textarea class="form-control" id="body" name="body" rows="6" 
+                                  placeholder="Содержание вашего сообщения..." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 mb-2">
+                        <i class="fas fa-paper-plane"></i> Отправить
+                    </button>
+                    <a href="{{ request.referrer or url_for('announcements.index') }}" class="btn btn-secondary w-100">
+                        Отмена
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
